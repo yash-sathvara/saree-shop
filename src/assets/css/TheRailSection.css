@@ -1,0 +1,475 @@
+/* ==========================================================================
+   NOOLAM — Section 5: Every silk, on the rail. (Interactive Hanger Rack)
+   ========================================================================== */
+
+.noolam-rail-section {
+  position: relative;
+  width: 100%;
+  min-height: 92svh;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f5f5f7 72%, #ececf0 100%);
+  color: var(--noolam-ink);
+  padding: 88px 0 64px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.noolam-rail-header {
+  width: min(1240px, 100%);
+  margin: 0 auto 28px;
+  padding: 0 32px;
+  text-align: center;
+}
+
+.noolam-rail-title {
+  margin: 0 0 22px;
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #1c1214;
+}
+
+.noolam-rail-title-accent {
+  color: #9e1b24;
+}
+
+/* --- Category Filter Pills --- */
+.noolam-rail-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.noolam-rail-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 18, 20, 0.12);
+  background: rgba(255, 255, 255, 0.85);
+  color: #4b3d3b;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.noolam-rail-filter-pill:hover {
+  border-color: rgba(158, 27, 36, 0.35);
+  color: #1c1214;
+}
+
+.noolam-rail-filter-pill.is-active {
+  background: #9e1b24;
+  border-color: #9e1b24;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(158, 27, 36, 0.24);
+}
+
+.noolam-rail-filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: rgba(28, 18, 20, 0.08);
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.noolam-rail-filter-pill.is-active .noolam-rail-filter-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* --- Horizontal Garment Rod & Stage --- */
+.noolam-rail-stage {
+  position: relative;
+  width: 100%;
+  min-height: 460px;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.noolam-rail-rod {
+  position: relative;
+  width: min(1160px, calc(100% - 64px));
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #e5e7eb 0%, #9ca3af 55%, #d1d5db 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+  z-index: 2;
+}
+
+.noolam-rail-rod::before,
+.noolam-rail-rod::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #f3f4f6, #6b7280);
+}
+
+.noolam-rail-rod::before {
+  left: -4px;
+}
+
+.noolam-rail-rod::after {
+  right: -4px;
+}
+
+/* --- State A: Browse Rack --- */
+.noolam-rail-rack {
+  position: relative;
+  width: min(1180px, 100%);
+  padding: 0 28px 24px;
+  margin-top: -5px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  z-index: 3;
+}
+
+.noolam-rail-rack.is-centered {
+  justify-content: center;
+}
+
+.noolam-rail-rack:active {
+  cursor: grabbing;
+}
+
+.noolam-rail-rack::-webkit-scrollbar {
+  display: none;
+}
+
+.noolam-rail-hanger-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  width: 146px;
+  transform-origin: top center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.3s ease;
+}
+
+.noolam-rail-hanger-btn:hover {
+  transform: rotate(-2.5deg) translateY(4px) scale(1.06);
+  z-index: 10;
+}
+
+.noolam-rail-garment-img {
+  width: 100%;
+  height: 225px;
+  object-fit: contain;
+  object-position: top center;
+  display: block;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.16));
+  transition: transform 0.35s ease;
+}
+
+.noolam-rail-spotlight-item.is-center .noolam-rail-garment-img {
+  height: 315px;
+}
+
+.noolam-rail-spotlight-item:not(.is-center) .noolam-rail-garment-img {
+  height: 255px;
+}
+
+.noolam-rail-garment-img.is-back {
+  transform: scaleX(-1);
+}
+
+/* --- State B: Full-Screen Spotlight Overlay --- */
+.noolam-rail-spotlight-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 38;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f2f6 72%, #e6e8ee 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 84px 24px 36px;
+  overflow: hidden;
+}
+
+.noolam-rail-close-btn {
+  position: absolute;
+  top: 92px;
+  right: 32px;
+  z-index: 30;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 18, 20, 0.14);
+  background: rgba(255, 255, 255, 0.92);
+  color: #1c1214;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.noolam-rail-close-btn:hover {
+  background: #ffffff;
+  transform: scale(1.06);
+}
+
+.noolam-rail-spotlight-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 3;
+}
+
+.noolam-rail-rod.is-full {
+  width: min(1280px, calc(100% - 80px));
+}
+
+.noolam-rail-spotlight-row {
+  position: relative;
+  width: 100%;
+  height: 345px;
+  margin-top: -5px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.noolam-rail-spotlight-item {
+  position: absolute;
+  top: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transform-origin: top center;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease,
+    filter 0.4s ease;
+  will-change: transform, opacity;
+}
+
+.noolam-rail-spotlight-item.is-center {
+  width: 224px;
+  cursor: default;
+}
+
+.noolam-rail-spotlight-item:not(.is-center) {
+  width: 175px;
+}
+
+.noolam-rail-arrow {
+  position: absolute;
+  top: 46%;
+  transform: translateY(-50%);
+  z-index: 25;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 18, 20, 0.16);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  color: #1c1214;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.noolam-rail-arrow:hover {
+  background: #ffffff;
+  transform: translateY(-50%) scale(1.06);
+}
+
+.noolam-rail-arrow.is-prev {
+  left: 32px;
+}
+
+.noolam-rail-arrow.is-next {
+  right: 32px;
+}
+
+/* --- Spotlight Product Details --- */
+.noolam-rail-details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 38px;
+  gap: 10px;
+}
+
+.noolam-rail-item-name {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1c1214;
+}
+
+.noolam-rail-item-price {
+  margin: -4px 0 2px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #6b5e5d;
+}
+
+.noolam-rail-toggle-row {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgba(28, 18, 20, 0.06);
+  gap: 2px;
+}
+
+.noolam-rail-view-btn {
+  padding: 4px 12px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: #5c504f;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.noolam-rail-view-btn.is-active {
+  background: #1c1214;
+  color: #ffffff;
+}
+
+.noolam-rail-sizes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.noolam-rail-size-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 18, 20, 0.14);
+  background: #ffffff;
+  color: #4b3d3b;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.noolam-rail-size-btn.is-active {
+  background: #1c1214;
+  border-color: #1c1214;
+  color: #ffffff;
+}
+
+.noolam-rail-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.noolam-rail-add-btn {
+  padding: 9px 24px;
+  border-radius: 9999px;
+  border: none;
+  background: #9e1b24;
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(158, 27, 36, 0.28);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.noolam-rail-add-btn:hover {
+  background: #b8212c;
+  transform: translateY(-1px);
+}
+
+.noolam-rail-wish-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 18, 20, 0.14);
+  background: #ffffff;
+  color: #1c1214;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.noolam-rail-wish-btn.is-liked {
+  color: #9e1b24;
+  border-color: rgba(158, 27, 36, 0.35);
+}
+
+.noolam-rail-back-link {
+  border: none;
+  background: transparent;
+  color: #6b5e5d;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.noolam-rail-footer {
+  width: min(1240px, 100%);
+  margin: 18px auto 0;
+  padding: 0 36px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8b7a78;
+}
+
+@media (max-width: 640px) {
+  .noolam-rail-section {
+    padding: 64px 0 48px;
+  }
+  .noolam-rail-header {
+    padding: 0 18px;
+  }
+  .noolam-rail-hanger-btn {
+    width: 118px;
+  }
+}
