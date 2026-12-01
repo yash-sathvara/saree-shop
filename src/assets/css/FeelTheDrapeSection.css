@@ -1,0 +1,248 @@
+/* ==========================================================================
+   NOOLAM — Section 6 (Part 2): Feel the drape (3-Column Video Showcase)
+   ========================================================================== */
+
+.noolam-drape-section {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(180deg, #f8f5f0 0%, #ffffff 55%, #f6f4f1 100%);
+  color: var(--noolam-ink);
+  padding: 56px 28px 80px;
+  overflow: hidden;
+}
+
+.noolam-drape-grid {
+  width: min(1600px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr) 185px;
+  gap: 48px;
+  align-items: center;
+}
+
+/* --- Left & Right Vertical Auto-Scrolling Columns --- */
+.noolam-drape-col {
+  position: relative;
+  height: clamp(420px, 64vh, 560px);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom,
+      transparent 0%,
+      #000000 12%,
+      #000000 88%,
+      transparent 100%);
+  mask-image: linear-gradient(to bottom,
+      transparent 0%,
+      #000000 12%,
+      #000000 88%,
+      transparent 100%);
+}
+
+.noolam-drape-col-track {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  will-change: transform;
+}
+
+.noolam-drape-col-track.is-up {
+  animation: noolam-scroll-up 26s linear infinite;
+}
+
+.noolam-drape-col-track.is-down {
+  animation: noolam-scroll-down 26s linear infinite;
+}
+
+@keyframes noolam-scroll-up {
+  0% {
+    transform: translateY(0);
+  }
+
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes noolam-scroll-down {
+  0% {
+    transform: translateY(-50%);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.noolam-drape-thumb {
+  width: 100%;
+  aspect-ratio: 3 / 3.8;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #e9e0d4;
+  box-shadow: 0 12px 26px rgba(24, 10, 12, 0.12);
+  flex-shrink: 0;
+}
+
+.noolam-drape-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.noolam-drape-thumb:hover img {
+  transform: scale(1.06);
+}
+
+/* --- Center Video Stage --- */
+.noolam-drape-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.noolam-drape-eyebrow {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8b7a78;
+  margin-bottom: 8px;
+}
+
+.noolam-drape-title {
+  margin: 0 0 22px;
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: #1c1214;
+}
+
+.noolam-drape-title-accent {
+  color: #9e1b24;
+}
+
+.noolam-drape-video-card {
+  position: relative;
+  width: min(980px, 100%);
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #14080a;
+  box-shadow: 0 24px 54px rgba(20, 6, 8, 0.22);
+}
+
+.noolam-drape-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+}
+
+.noolam-drape-video-controls {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 4;
+}
+
+.noolam-drape-sound-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(18, 6, 8, 0.68);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.noolam-drape-sound-pill:hover {
+  background: rgba(18, 6, 8, 0.88);
+  transform: scale(1.04);
+}
+
+.noolam-drape-cta-wrap {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.noolam-drape-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 7px 7px 20px;
+  border-radius: 9999px;
+  background: #9e1b24;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 12px 28px rgba(158, 27, 36, 0.34);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.noolam-drape-cta:hover {
+  background: #b8212c;
+  transform: translateY(-2px);
+}
+
+.noolam-drape-cta-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #9e1b24;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.noolam-drape-caption {
+  margin: 14px 0 0;
+  width: min(1600px, 100%);
+  margin-inline: auto;
+  text-align: right;
+  font-size: 0.72rem;
+  color: #776866;
+}
+
+@media (max-width: 1024px) {
+  .noolam-drape-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .noolam-drape-col {
+    display: none;
+  }
+
+  .noolam-drape-caption {
+    text-align: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .noolam-drape-section {
+    padding: 40px 18px 64px;
+  }
+}

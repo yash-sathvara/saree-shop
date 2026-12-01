@@ -2,6 +2,8 @@ import { HeroSection } from './components/hero/HeroSection'
 import { Navbar } from './components/hero/Navbar'
 import { TryTheLookSection } from './components/lookbook/TryTheLookSection'
 import { SixMoodsSection } from './components/moods/SixMoodsSection'
+import { FeelTheDrapeSection } from './components/muses/FeelTheDrapeSection'
+import { TenMusesSection } from './components/muses/TenMusesSection'
 import { TheRailSection } from './components/rail/TheRailSection'
 import { PickASilkSection } from './components/silks/PickASilkSection'
 import { CartProvider } from './context/CartContext'
@@ -17,6 +19,8 @@ export function App() {
           <TryTheLookSection />
           <PickASilkSection />
           <TheRailSection />
+          <TenMusesSection />
+          <FeelTheDrapeSection />
         </main>
       </div>
     </CartProvider>
