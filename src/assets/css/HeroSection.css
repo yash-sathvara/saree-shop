@@ -453,7 +453,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: 50% 44%;
   will-change: transform;
 }
 
@@ -462,13 +462,13 @@
   inset: 0;
   background:
     linear-gradient(to top,
-      rgba(14, 4, 6, 0.88) 0%,
-      rgba(14, 4, 6, 0.52) 38%,
-      rgba(14, 4, 6, 0.16) 72%,
-      rgba(14, 4, 6, 0.35) 100%),
-    linear-gradient(to right,
       rgba(14, 4, 6, 0.72) 0%,
-      rgba(14, 4, 6, 0.28) 52%,
+      rgba(14, 4, 6, 0.34) 36%,
+      rgba(14, 4, 6, 0.08) 72%,
+      rgba(14, 4, 6, 0.22) 100%),
+    linear-gradient(to right,
+      rgba(14, 4, 6, 0.52) 0%,
+      rgba(14, 4, 6, 0.18) 48%,
       transparent 100%);
   pointer-events: none;
 }
@@ -617,6 +617,21 @@
   padding: 10px 0;
   color: rgba(255, 255, 255, 0.85);
   font-size: 0.74rem;
+}
+
+.noolam-marquee-bar.noolam-marquee-fixed {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 38;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.noolam-marquee-bar.noolam-marquee-fixed.is-hidden {
+  opacity: 0;
+  transform: translateY(100%);
+  pointer-events: none;
 }
 
 .noolam-marquee-item {

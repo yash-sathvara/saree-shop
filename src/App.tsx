@@ -2,6 +2,7 @@ import { BridalCollectionSection } from './components/bridal/BridalCollectionSec
 import { FooterSection } from './components/footer/FooterSection'
 import { ThreeSilksSection } from './components/footer/ThreeSilksSection'
 import { HeroSection } from './components/hero/HeroSection'
+import { MarqueeTicker } from './components/hero/MarqueeTicker'
 import { Navbar } from './components/hero/Navbar'
 import { TryTheLookSection } from './components/lookbook/TryTheLookSection'
 import { SixMoodsSection } from './components/moods/SixMoodsSection'
@@ -30,6 +31,7 @@ export function App() {
           <ThreeSilksSection />
         </main>
         <FooterSection />
+        <MarqueeTicker />
       </div>
     </CartProvider>
   )

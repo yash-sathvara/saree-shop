@@ -5,9 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import curtainBanner from '../../assets/images/hero-banners.jpg'
 import greenModel from '../../assets/images/green-saree-model.png'
-import heroShowroom from '../../assets/images/hero-showroom.jpg'
+import heroShowroom from '../../assets/images/hero-showroom.png'
 import redModel from '../../assets/images/red-saree-model.png'
-import { MarqueeTicker } from './MarqueeTicker'
 import '../../assets/css/HeroSection.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -25,7 +24,6 @@ export function HeroSection() {
   const eyebrowRef = useRef<HTMLDivElement>(null)
   const subtitleRef = useRef<HTMLParagraphElement>(null)
   const ctasRef = useRef<HTMLDivElement>(null)
-  const tickerWrapRef = useRef<HTMLDivElement>(null)
 
   // Beats 2-4 refs: aisle walk-through + models walking to chairs
   const storyLoomRef = useRef<HTMLDivElement>(null)
@@ -134,12 +132,6 @@ export function HeroSection() {
           0.14,
         )
         .fromTo(
-          tickerWrapRef.current,
-          { opacity: 0, y: 16 },
-          { opacity: 1, y: 0, duration: 0.11, ease: 'power2.out' },
-          0.15,
-        )
-        .fromTo(
           [eyebrowRef.current, subtitleRef.current, ctasRef.current],
           { opacity: 0, y: 18 },
           { opacity: 1, y: 0, duration: 0.12, stagger: 0.03, ease: 'power2.out' },
@@ -166,7 +158,7 @@ export function HeroSection() {
         bgRef.current,
         {
           scale: 1.85,
-          transformOrigin: '50% 52%',
+          transformOrigin: '54% 46%',
           duration: 0.25,
           ease: 'power1.inOut',
         },
@@ -190,7 +182,7 @@ export function HeroSection() {
         bgRef.current,
         {
           scale: 2.25,
-          transformOrigin: '50% 54%',
+          transformOrigin: '54% 47%',
           duration: 0.2,
           ease: 'power1.inOut',
         },
@@ -239,8 +231,8 @@ export function HeroSection() {
       tl.to(
         bgRef.current,
         {
-          scale: 2.48,
-          transformOrigin: '50% 56%',
+          scale: 2.55,
+          transformOrigin: '54% 48%',
           duration: 0.14,
           ease: 'power2.out',
         },
@@ -361,10 +353,6 @@ export function HeroSection() {
 
       <div className="noolam-floating-badge" aria-hidden="true">
         N
-      </div>
-
-      <div ref={tickerWrapRef} className="noolam-ticker-wrap">
-        <MarqueeTicker />
       </div>
 
       {/* Translucent Silk Wave Trail */}
