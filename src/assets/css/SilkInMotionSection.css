@@ -1,0 +1,583 @@
+/* ==========================================================================
+   NOOLAM — Section 7 (Part A): Silk, in motion. (3D Video Reel Carousel)
+   ========================================================================== */
+
+.noolam-reels-section {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(180deg, #f6f4f1 0%, #ffffff 55%, #faf7f2 100%);
+  color: var(--noolam-ink);
+  padding: 76px 0 64px;
+  overflow: hidden;
+}
+
+.noolam-reels-header {
+  width: 100%;
+  margin: 0 0 24px;
+  padding: 0 36px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.noolam-reels-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8b7a78;
+  margin-bottom: 8px;
+}
+
+.noolam-reels-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 1px;
+  background: #b5a4a1;
+}
+
+.noolam-reels-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: #1c1214;
+}
+
+.noolam-reels-title-accent {
+  color: #9e1b24;
+}
+
+.noolam-reels-header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.noolam-reels-hint {
+  margin: 0;
+  max-width: 310px;
+  text-align: right;
+  font-size: 0.72rem;
+  line-height: 1.48;
+  color: #776866;
+}
+
+.noolam-reels-nav-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.noolam-reels-nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 18, 20, 0.16);
+  background: #ffffff;
+  color: #1c1214;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.noolam-reels-nav-btn:hover {
+  background: #faf6ef;
+  transform: scale(1.06);
+}
+
+.noolam-reels-nav-pill {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #1c1214;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- 3D Curved Reel Carousel --- */
+.noolam-reels-carousel {
+  position: relative;
+  width: 100%;
+  height: 410px;
+  perspective: 1250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.noolam-reel-thumb-card {
+  position: absolute;
+  width: 220px;
+  aspect-ratio: 9 / 15.2;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 0;
+  background: #14090b;
+  cursor: pointer;
+  box-shadow: none;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease,
+    filter 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.noolam-reel-thumb-card.is-center {
+  box-shadow: none;
+}
+
+.noolam-reel-thumb-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.noolam-reel-thumb-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(12, 4, 6, 0.92) 0%,
+    rgba(12, 4, 6, 0.28) 42%,
+    rgba(12, 4, 6, 0.08) 72%,
+    rgba(12, 4, 6, 0.45) 100%
+  );
+  pointer-events: none;
+}
+
+/* Top Metadata inside Reel Card */
+.noolam-reel-card-top {
+  position: absolute;
+  top: 11px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.88);
+  z-index: 3;
+}
+
+.noolam-reel-card-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.noolam-reel-card-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #e10d33;
+}
+
+/* Yellow Hover Pause/Play Center Badge */
+.noolam-reel-hover-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.84);
+  z-index: 4;
+  width: 50px;
+  height: 50px;
+  border-radius: 9999px;
+  background: var(--noolam-gold);
+  color: #1c1214;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  pointer-events: none;
+}
+
+.noolam-reel-thumb-card:hover .noolam-reel-hover-badge {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Bottom Metadata inside Reel Card */
+.noolam-reel-card-bottom {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 13px;
+  z-index: 3;
+  text-align: left;
+  color: #ffffff;
+}
+
+.noolam-reel-card-cat {
+  display: block;
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--noolam-gold);
+  margin-bottom: 3px;
+}
+
+.noolam-reel-card-title {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.noolam-reel-card-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.64rem;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+/* --- Full-Screen Dark Story Player Modal --- */
+.noolam-reel-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  background: #0d0708;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  overflow: hidden;
+}
+
+.noolam-reel-ambient-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: background 0.55s ease;
+}
+
+.noolam-reel-stage {
+  position: relative;
+  z-index: 2;
+  width: min(1040px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+}
+
+.noolam-reel-side-card {
+  position: relative;
+  width: 148px;
+  aspect-ratio: 9 / 15.5;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0;
+  background: #14080a;
+  cursor: pointer;
+  opacity: 0.45;
+  transform: scale(0.92);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.noolam-reel-side-card:hover {
+  opacity: 0.78;
+  transform: scale(0.97);
+}
+
+.noolam-reel-side-card video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.noolam-reel-side-label {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 10px;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.noolam-reel-active-card {
+  position: relative;
+  width: min(350px, 88vw);
+  aspect-ratio: 9 / 16;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #16090b;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+}
+
+.noolam-reel-active-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.noolam-reel-active-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(10, 4, 5, 0.94) 0%,
+    rgba(10, 4, 5, 0.48) 38%,
+    rgba(10, 4, 5, 0.08) 65%,
+    rgba(10, 4, 5, 0.55) 100%
+  );
+  pointer-events: none;
+}
+
+.noolam-reel-top {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.noolam-reel-progress-bars {
+  display: flex;
+  gap: 4px;
+}
+
+.noolam-reel-progress-bar {
+  flex: 1;
+  height: 2.5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.noolam-reel-progress-bar.is-done {
+  background: #ffffff;
+}
+
+.noolam-reel-progress-bar.is-active::after {
+  content: '';
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--noolam-gold);
+  animation: noolam-story-fill 7s linear infinite;
+}
+
+@keyframes noolam-story-fill {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.noolam-reel-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ffffff;
+}
+
+.noolam-reel-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.noolam-reel-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: var(--noolam-gold);
+  color: #24070c;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.noolam-reel-brand-name {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.noolam-reel-brand-sub {
+  display: block;
+  font-size: 0.6rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.noolam-reel-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.noolam-reel-ctrl-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.noolam-reel-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.noolam-reel-bottom {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 18px;
+  z-index: 4;
+  color: #ffffff;
+}
+
+.noolam-reel-cat {
+  display: block;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--noolam-gold);
+  margin-bottom: 4px;
+}
+
+.noolam-reel-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.08;
+}
+
+.noolam-reel-desc {
+  margin: 6px 0 14px;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.noolam-reel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.noolam-reel-price {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.noolam-reel-action-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.noolam-reel-bag-btn {
+  padding: 7px 15px;
+  border-radius: 9999px;
+  border: none;
+  background: #9e1b24;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.noolam-reel-bag-btn:hover {
+  background: #b8212c;
+  transform: scale(1.03);
+}
+
+.noolam-reel-heart-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.noolam-reel-heart-btn.is-liked {
+  background: #ffffff;
+  color: #9e1b24;
+  border-color: #ffffff;
+}
+
+.noolam-reel-footer-hint {
+  position: relative;
+  z-index: 2;
+  margin-top: 16px;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.54);
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 1024px) {
+  .noolam-reel-side-card {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .noolam-reels-header {
+    padding: 0 20px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .noolam-reels-header-right {
+    align-items: flex-start;
+  }
+  .noolam-reels-hint {
+    text-align: left;
+  }
+}

@@ -1,0 +1,226 @@
+/* ==========================================================================
+   NOOLAM — Section 7 (Part B): The Bridal Collection (Curved Arch Fan)
+   ========================================================================== */
+
+.noolam-bridal-section {
+  position: relative;
+  width: 100%;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #faf6f0 74%, #f2ece3 100%);
+  color: var(--noolam-ink);
+  padding: 84px 0 76px;
+  overflow: hidden;
+}
+
+.noolam-bridal-header {
+  text-align: center;
+  padding: 0 24px;
+  margin-bottom: 34px;
+}
+
+.noolam-bridal-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8b7a78;
+  margin-bottom: 10px;
+}
+
+.noolam-bridal-eyebrow::before,
+.noolam-bridal-eyebrow::after {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 1px;
+  background: #b5a4a1;
+}
+
+.noolam-bridal-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #1c1214;
+}
+
+.noolam-bridal-title-accent {
+  background: linear-gradient(95deg, #9e1b24 0%, #c83e3b 55%, #b88428 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- Curved Arch Fan Stage --- */
+.noolam-bridal-fan-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 31vw, 510px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.noolam-bridal-arch-btn {
+  position: absolute;
+  top: clamp(8px, 1vw, 18px);
+  width: clamp(160px, 18.5vw, 310px);
+  height: clamp(232px, 27vw, 450px);
+  border-radius: 999px 999px 4px 4px;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+  background: #e9e0d4;
+  cursor: pointer;
+  transform-origin: center center;
+  box-shadow: 0 12px 30px rgba(28, 12, 14, 0.1);
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease,
+    filter 0.45s ease,
+    box-shadow 0.3s ease;
+  will-change: transform, opacity;
+}
+
+.noolam-bridal-arch-btn.is-center {
+  box-shadow: 0 22px 48px rgba(28, 12, 14, 0.16);
+  cursor: default;
+}
+
+.noolam-bridal-arch-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.noolam-bridal-arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 18, 20, 0.14);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  color: #1c1214;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.noolam-bridal-arrow:hover {
+  background: #ffffff;
+  transform: scale(1.06);
+}
+
+/* --- Active Bridal Info & CTA --- */
+.noolam-bridal-details {
+  text-align: center;
+  padding: 8px 24px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.noolam-bridal-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #1c1214;
+}
+
+.noolam-bridal-meta {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #776866;
+}
+
+.noolam-bridal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.noolam-bridal-cart-btn {
+  padding: 9px 26px;
+  border-radius: 9999px;
+  border: none;
+  background: #9e1b24;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(158, 27, 36, 0.3);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.noolam-bridal-cart-btn:hover {
+  background: #b8212c;
+  transform: translateY(-1px);
+}
+
+.noolam-bridal-wish-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 18, 20, 0.14);
+  background: #ffffff;
+  color: #1c1214;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.noolam-bridal-wish-btn.is-liked {
+  color: #9e1b24;
+  border-color: rgba(158, 27, 36, 0.35);
+}
+
+.noolam-bridal-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.noolam-bridal-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  border: none;
+  padding: 0;
+  background: rgba(28, 18, 20, 0.2);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.noolam-bridal-dot.is-active {
+  width: 20px;
+  background: #9e1b24;
+}
+
+@media (max-width: 640px) {
+  .noolam-bridal-section {
+    padding: 64px 0 56px;
+  }
+
+  .noolam-bridal-fan-wrap {
+    height: 310px;
+  }
+
+  .noolam-bridal-arch-btn {
+    width: 176px;
+    height: 256px;
+  }
+}

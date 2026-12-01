@@ -1,3 +1,4 @@
+import { BridalCollectionSection } from './components/bridal/BridalCollectionSection'
 import { HeroSection } from './components/hero/HeroSection'
 import { Navbar } from './components/hero/Navbar'
 import { TryTheLookSection } from './components/lookbook/TryTheLookSection'
@@ -5,6 +6,7 @@ import { SixMoodsSection } from './components/moods/SixMoodsSection'
 import { FeelTheDrapeSection } from './components/muses/FeelTheDrapeSection'
 import { TenMusesSection } from './components/muses/TenMusesSection'
 import { TheRailSection } from './components/rail/TheRailSection'
+import { SilkInMotionSection } from './components/reels/SilkInMotionSection'
 import { PickASilkSection } from './components/silks/PickASilkSection'
 import { CartProvider } from './context/CartContext'
 
@@ -21,6 +23,8 @@ export function App() {
           <TheRailSection />
           <TenMusesSection />
           <FeelTheDrapeSection />
+          <SilkInMotionSection />
+          <BridalCollectionSection />
         </main>
       </div>
     </CartProvider>
