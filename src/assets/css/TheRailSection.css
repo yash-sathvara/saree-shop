@@ -94,7 +94,6 @@
 .noolam-rail-stage {
   position: relative;
   width: 100%;
-  min-height: 460px;
   margin-top: 12px;
   display: flex;
   flex-direction: column;
@@ -466,9 +465,11 @@
   .noolam-rail-section {
     padding: 64px 0 48px;
   }
+
   .noolam-rail-header {
     padding: 0 18px;
   }
+
   .noolam-rail-hanger-btn {
     width: 118px;
   }

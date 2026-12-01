@@ -57,7 +57,7 @@ export function TenMusesSection() {
 
     const tick = () => {
       if (!pausedRef.current && !dragRef.current.isDown) {
-        scrollXRef.current = (scrollXRef.current + 0.55) % totalWidth
+        scrollXRef.current = (scrollXRef.current + 1.5) % totalWidth
       }
 
       const halfSpan = totalWidth / 2

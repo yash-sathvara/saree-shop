@@ -1,4 +1,6 @@
 import { BridalCollectionSection } from './components/bridal/BridalCollectionSection'
+import { FooterSection } from './components/footer/FooterSection'
+import { ThreeSilksSection } from './components/footer/ThreeSilksSection'
 import { HeroSection } from './components/hero/HeroSection'
 import { Navbar } from './components/hero/Navbar'
 import { TryTheLookSection } from './components/lookbook/TryTheLookSection'
@@ -25,7 +27,9 @@ export function App() {
           <FeelTheDrapeSection />
           <SilkInMotionSection />
           <BridalCollectionSection />
+          <ThreeSilksSection />
         </main>
+        <FooterSection />
       </div>
     </CartProvider>
   )

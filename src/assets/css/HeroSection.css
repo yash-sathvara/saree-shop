@@ -311,11 +311,7 @@
   height: 18px;
   margin-top: -10px;
   border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(10, 2, 4, 0.65) 0%,
-    transparent 72%
-  );
+  background: radial-gradient(ellipse at center, rgba(10, 2, 4, 0.65) 0%, transparent 72%);
 }
 
 /* --- Story Captions (Beats 2-4) --- */
@@ -373,9 +369,11 @@
     gap: 8px;
     padding-bottom: 52px;
   }
+
   .noolam-model-img {
     height: 44vh;
   }
+
   .noolam-story-caption.is-left {
     top: auto;
     bottom: 76px;

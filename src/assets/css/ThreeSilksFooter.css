@@ -1,0 +1,520 @@
+/* ==========================================================================
+   NOOLAM — Section 8: "Three silks, one weave." & Deep Crimson Footer
+   ========================================================================== */
+
+.noolam-weave-section {
+  position: relative;
+  width: 100%;
+  background: radial-gradient(circle at 50% 35%, #f7f4ef 0%, #ede8e0 72%, #e6dfd5 100%);
+  color: #1c1214;
+  padding: 28px 0 0;
+  overflow: hidden;
+}
+
+.noolam-weave-top-bar {
+  padding: 0 clamp(20px, 4vw, 56px);
+  margin-bottom: 14px;
+}
+
+.noolam-weave-kicker {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #6b5f5d;
+}
+
+.noolam-weave-header {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 24px;
+  margin-bottom: -14px;
+}
+
+.noolam-weave-eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #776866;
+}
+
+.noolam-weave-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #1c1214;
+}
+
+.noolam-weave-title-accent {
+  background: linear-gradient(95deg, #9e1b24 0%, #c83e3b 65%, #b88428 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- 3-Strand Silk Ribbon Stage --- */
+.noolam-weave-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: clamp(240px, 26vw, 350px);
+  margin: 0 0 10px;
+}
+
+.noolam-weave-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* --- 3-Column Bottom Control Bar --- */
+.noolam-weave-controls {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(200px, 1fr);
+  align-items: end;
+  gap: 24px;
+  padding: 8px clamp(20px, 4vw, 56px) 34px;
+}
+
+/* Left: Thread Slots I, II, III */
+.noolam-weave-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 280px;
+}
+
+.noolam-weave-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 4px;
+  border-bottom: 1px solid rgba(28, 18, 20, 0.1);
+  font-size: 0.72rem;
+  color: #8b7a78;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.noolam-weave-slot.is-filled {
+  color: #1c1214;
+  border-bottom-color: rgba(28, 18, 20, 0.24);
+}
+
+.noolam-weave-slot-num {
+  width: 18px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  color: #9b8b88;
+  flex-shrink: 0;
+}
+
+.noolam-weave-slot.is-filled .noolam-weave-slot-num {
+  color: #9e1b24;
+  font-weight: 600;
+}
+
+.noolam-weave-slot-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.noolam-weave-slot-remove {
+  border: none;
+  background: transparent;
+  color: #776866;
+  padding: 2px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.noolam-weave-slot-remove:hover {
+  color: #9e1b24;
+  background: rgba(158, 27, 36, 0.08);
+}
+
+/* Center: Status & 10 Swatch Circles */
+.noolam-weave-palette-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.noolam-weave-status {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.noolam-weave-status-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: #2f2325;
+}
+
+.noolam-weave-status-price {
+  font-size: 0.72rem;
+  color: #8b7a78;
+}
+
+.noolam-weave-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.noolam-weave-swatch-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px rgba(28, 12, 14, 0.16);
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s ease, opacity 0.22s ease, box-shadow 0.22s ease;
+}
+
+.noolam-weave-swatch-btn:hover {
+  transform: translateY(-3px) scale(1.08);
+}
+
+.noolam-weave-swatch-btn:disabled {
+  cursor: default;
+}
+
+.noolam-weave-swatch-btn.is-selected {
+  transform: scale(1.12);
+  border-color: #1c1214;
+  box-shadow: 0 0 0 3px rgba(28, 18, 20, 0.16), 0 8px 18px rgba(28, 12, 14, 0.24);
+}
+
+.noolam-weave-swatch-btn.is-dimmed {
+  opacity: 0.48;
+}
+
+.noolam-weave-swatch-btn.is-dimmed:hover {
+  opacity: 0.85;
+}
+
+.noolam-weave-swatch-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: rgba(24, 15, 17, 0.72);
+  color: #f8e3b0;
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Right: Pricing & Bag CTA */
+.noolam-weave-checkout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.noolam-weave-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.noolam-weave-subtotal {
+  font-size: 0.78rem;
+  color: #8b7a78;
+  text-decoration: line-through;
+}
+
+.noolam-weave-total {
+  font-family: var(--font-sans);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #1c1214;
+}
+
+.noolam-weave-bag-btn {
+  padding: 9px 20px;
+  border-radius: 9999px;
+  border: none;
+  background: #d8a62d;
+  color: #1c1214;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(184, 132, 40, 0.28);
+  transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.noolam-weave-bag-btn:hover:not(:disabled) {
+  background: #e5b53c;
+  transform: translateY(-1px);
+}
+
+.noolam-weave-bag-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Deep Crimson NOOLAM Footer
+   ========================================================================== */
+.noolam-footer-wrap {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(168, 78, 22, 0.45) 0%, transparent 45%),
+    radial-gradient(circle at 72% 85%, rgba(130, 38, 16, 0.4) 0%, transparent 50%),
+    linear-gradient(125deg, #4b1d09 0%, #2a0e05 55%, #1c0803 100%);
+  padding: clamp(14px, 2vw, 22px) clamp(16px, 2.8vw, 34px) clamp(16px, 2.4vw, 26px);
+}
+
+.noolam-footer-card {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(108deg, #a6133d 0%, #7d0c2c 44%, #450516 78%, #2a030d 100%);
+  color: #f9f3ee;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 54px rgba(10, 2, 4, 0.42);
+  padding: clamp(28px, 3.8vw, 46px) clamp(24px, 4vw, 52px) clamp(20px, 2.6vw, 28px);
+}
+
+.noolam-footer-stud {
+  position: absolute;
+  top: 16px;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.noolam-footer-stud.is-left {
+  left: 16px;
+}
+
+.noolam-footer-stud.is-right {
+  right: 16px;
+}
+
+.noolam-footer-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(26px, 3.6vw, 42px);
+}
+
+.noolam-footer-tagline {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.6rem, 3vw, 2.45rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.noolam-footer-tagline-gold {
+  color: #f4b942;
+}
+
+.noolam-footer-wordmark {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(2rem, 3.8vw, 3.1rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.94);
+  text-decoration: none;
+  line-height: 0.95;
+  transition: opacity 0.2s ease;
+}
+
+.noolam-footer-wordmark:hover {
+  opacity: 0.85;
+}
+
+.noolam-footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(110px, 1fr)) minmax(250px, 1.45fr);
+  gap: 24px;
+  padding-bottom: 24px;
+}
+
+.noolam-footer-heading {
+  margin: 0 0 12px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.noolam-footer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.noolam-footer-link {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.noolam-footer-link:hover {
+  color: #f0bc5e;
+}
+
+.noolam-footer-newsletter {
+  display: flex;
+  flex-direction: column;
+}
+
+.noolam-footer-news-copy {
+  margin: 0 0 14px;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.74);
+  max-width: 300px;
+}
+
+.noolam-footer-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+}
+
+.noolam-footer-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 0.74rem;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.noolam-footer-input::placeholder {
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.noolam-footer-input:focus {
+  border-color: rgba(240, 188, 94, 0.75);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.noolam-footer-submit {
+  padding: 9px 18px;
+  border-radius: 9999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  color: #680819;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.noolam-footer-submit:hover {
+  background: #f0bc5e;
+  color: #1c1214;
+  transform: translateY(-1px);
+}
+
+.noolam-footer-confirm {
+  margin: 8px 0 0;
+  font-size: 0.7rem;
+  color: #f0bc5e;
+}
+
+.noolam-footer-backtop {
+  margin-top: 16px;
+  align-self: flex-end;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s ease;
+}
+
+.noolam-footer-backtop:hover {
+  color: #ffffff;
+}
+
+.noolam-footer-bottom {
+  padding-top: 8px;
+  font-size: 0.66rem;
+  color: rgba(255, 255, 255, 0.54);
+}
+
+@media (max-width: 960px) {
+  .noolam-weave-controls {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .noolam-weave-slots {
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .noolam-weave-checkout {
+    align-items: center;
+  }
+
+  .noolam-footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .noolam-footer-newsletter {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .noolam-footer-top {
+    flex-direction: column-reverse;
+    gap: 14px;
+  }
+}
