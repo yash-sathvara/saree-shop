@@ -69,6 +69,22 @@ All reference videos share a `720x1280` resolution and `30.000 fps` frame rate.
 
 ### 8. Bespoke Weave Configurator & Footer (`8-footer-section.mp4`)
 - **Interactive Weaver — "Three silks, one weave.":**
-  - Users select up to 3 silk swatches from a 10-swatch circular palette (*Muga Ivory Buta*, *Koorai Madras Checks*, *Rani Pink Temple Border*, *Temple Gold Brocade*, etc.).
-  - Each selection adds an animated, flowing silk-strand ribbon across the stage, weaving the chosen colors/textures together into a unified **"Woven as one"** preview while dynamically updating the total price (`₹0` → `₹37,350` → `₹63,810`).
-- **Footer:** Deep crimson/dark **NOOLAM** footer with the tagline **"Woven with heritage. Draped for today."**, four structured link columns (`SHOP`, `EXPLORE`, `SUPPORT`, `CONNECT`), and copyright notice.
+  - Users select up to 3 silk swatches from a 10-swatch circular palette (*Koorai Madras Checks*, *Monsoon Indigo Korvai*, *Muga Ivory Buta*, *Temple Gold Brocade*, etc.).
+  - Each selection adds an animated, flowing silk-strand ribbon across a `<canvas>` stage (`weaveRibbonEngine.tsx`), weaving the chosen saree textures together into a twisting 3-strand braid (`"Woven as one"`) while dynamically updating the total price (`₹0` → `₹37,350` → `₹63,810`).
+- **Footer:** Deep crimson/dark **NOOLAM** floating rounded footer card with the tagline **"Woven with heritage. Draped for today."**, four structured link columns (`SHOP`, `EXPLORE`, `SUPPORT`, `LEGAL`), newsletter subscription form (`STAY UPDATED`), `Back to top` button, and copyright notice.
+
+---
+
+## Implemented Section-to-Code Mapping
+
+| Section | Reference Clip | Component(s) | Stylesheet (`src/assets/css/`) | Data File (`src/data/`) |
+| :--- | :--- | :--- | :--- | :--- |
+| 1. Chrome & Hero | `1-hero-section.mp4` | `Navbar.tsx`, `HeroSection.tsx`, `MarqueeTicker.tsx` | `HeroSection.css` | — |
+| 2. Six Moods | `2-model-section.mp4` | `SixMoodsSection.tsx` | `SixMoodsSection.css` | `moods.ts` |
+| 3. Try the Look | `3-select-saree-section.mp4` | `TryTheLookSection.tsx`, `PieceThumbnail.tsx` | `TryTheLookSection.css` | `looks.ts` |
+| 4. Pick a Silk | `4-select-saree-with-card-section.mp4` | `PickASilkSection.tsx` | `PickASilkSection.css` | `silks.ts` |
+| 5. The Rail | `5-all-cloths-with-engal-section.mp4` | `TheRailSection.tsx`, `GarmentHangerGraphic.tsx` | `TheRailSection.css` | `railItems.ts` |
+| 6. Ten Muses & Drape | `6-card-video-section.mp4` | `TenMusesSection.tsx`, `FeelTheDrapeSection.tsx` | `TenMusesSection.css`, `FeelTheDrapeSection.css` | `muses.ts` |
+| 7A. Silk, in Motion | `7-card-music-section.mp4` | `SilkInMotionSection.tsx` | `SilkInMotionSection.css` | `reels.ts` |
+| 7B. Bridal Collection | `7-card-music-section.mp4` | `BridalCollectionSection.tsx` | `BridalCollectionSection.css` | `bridal.ts` |
+| 8. Three Silks & Footer | `8-footer-section.mp4` | `ThreeSilksSection.tsx`, `weaveRibbonEngine.tsx`, `FooterSection.tsx` | `ThreeSilksFooter.css` | `threeSilks.ts` |
