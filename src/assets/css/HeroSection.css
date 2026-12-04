@@ -286,8 +286,8 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: clamp(16px, 5vw, 90px);
-  padding-bottom: 48px;
+  gap: clamp(90px, 14vw, 220px);
+  padding-bottom: 18px;
 }
 
 .noolam-model-wrap {
@@ -300,10 +300,21 @@
 }
 
 .noolam-model-img {
-  height: clamp(280px, 58vh, 520px);
+  height: clamp(230px, 45vh, 410px);
   width: auto;
   object-fit: contain;
   filter: drop-shadow(0 18px 28px rgba(10, 2, 4, 0.55));
+}
+
+.noolam-model-img-sit {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: clamp(225px, 44vh, 395px);
+  width: auto;
+  max-width: none;
+  opacity: 0;
 }
 
 .noolam-model-shadow {
