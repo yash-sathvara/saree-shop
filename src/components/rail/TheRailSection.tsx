@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -31,6 +31,11 @@ export function TheRailSection() {
   const [activeCategory, setActiveCategory] =
     useState<RailCategory>('All pieces')
   const [spotlightIndex, setSpotlightIndex] = useState<number | null>(null)
+  const [spotlightEntered, setSpotlightEntered] = useState(false)
+  const [spotlightEntryOffset, setSpotlightEntryOffset] = useState(0)
+  const categoryDirRef = useRef<1 | -1>(1)
+  const hasMountedCategoryRef = useRef(false)
+  const closeTimerRef = useRef<number | null>(null)
   const [viewSide, setViewSide] = useState<'FRONT' | 'BACK'>('FRONT')
   const [selectedSize, setSelectedSize] = useState('40')
   const [likedIds, setLikedIds] = useState<string[]>([])
@@ -79,9 +84,29 @@ export function TheRailSection() {
     [activeCategory],
   )
 
+  const handleCloseSpotlight = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current)
+    }
+    setSpotlightEntered(false)
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null
+      setSpotlightIndex(null)
+    }, 420)
+  }, [])
+
   const handleCategoryChange = (cat: RailCategory) => {
+    if (cat === activeCategory) return
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current)
+      closeTimerRef.current = null
+    }
+    const prevIdx = RAIL_CATEGORIES.indexOf(activeCategory)
+    const nextIdx = RAIL_CATEGORIES.indexOf(cat)
+    categoryDirRef.current = nextIdx >= prevIdx ? 1 : -1
     setActiveCategory(cat)
     setSpotlightIndex(null)
+    setSpotlightEntered(false)
     setViewSide('FRONT')
     setAddedFeedback(false)
   }
@@ -133,14 +158,60 @@ export function TheRailSection() {
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSpotlightIndex(null)
+      if (e.key === 'Escape') {
+        handleCloseSpotlight()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => {
       document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [activeItem])
+  }, [activeItem, handleCloseSpotlight])
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current)
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    if (spotlightIndex === null) return
+    let raf2 = 0
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        setSpotlightEntered(true)
+      })
+    })
+    return () => {
+      window.cancelAnimationFrame(raf1)
+      window.cancelAnimationFrame(raf2)
+    }
+  }, [spotlightIndex])
+
+  useEffect(() => {
+    if (!hasMountedCategoryRef.current) {
+      hasMountedCategoryRef.current = true
+      return
+    }
+    const rack = rackRef.current
+    if (!rack || filteredItems.length > 5) return
+    const tween = gsap.fromTo(
+      rack,
+      { x: categoryDirRef.current * 420 },
+      {
+        x: 0,
+        duration: 0.65,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      },
+    )
+    return () => {
+      tween.kill()
+    }
+  }, [activeCategory, filteredItems.length])
 
   // Smooth inertia + infinite horizontal loop on the rail
   useEffect(() => {
@@ -156,7 +227,11 @@ export function TheRailSection() {
     const getSetWidth = () => rack.scrollWidth / 3
     const initSetW = getSetWidth()
     if (initSetW > 0) {
-      rack.scrollLeft = initSetW
+      if (hasMountedCategoryRef.current) {
+        rack.scrollLeft = initSetW - categoryDirRef.current * 560
+      } else {
+        rack.scrollLeft = initSetW
+      }
       scrollTargetRef.current = initSetW
     }
 
@@ -209,6 +284,17 @@ export function TheRailSection() {
     if (offset < -total / 2) offset += total
 
     const abs = Math.abs(offset)
+
+    if (!spotlightEntered && offset === 0) {
+      return {
+        transform: `translateX(${spotlightEntryOffset.toFixed(1)}px) scale(0.82)`,
+        opacity: 1,
+        zIndex: 20,
+        filter: 'none',
+        pointerEvents: 'auto' as const,
+      }
+    }
+
     const translateX = offset * 142
     const scale = offset === 0 ? 1.15 : Math.max(0.76, 0.88 - abs * 0.04)
     const opacity = abs > 4 ? 0 : offset === 0 ? 1 : Math.max(0.42, 0.78 - abs * 0.12)
@@ -293,8 +379,17 @@ export function TheRailSection() {
                 key={`${item.id}-${idx}`}
                 type="button"
                 className="noolam-rail-hanger-btn"
-                onClick={() => {
+                onClick={(e) => {
                   if (dragStateRef.current.dragged) return
+                  if (closeTimerRef.current !== null) {
+                    window.clearTimeout(closeTimerRef.current)
+                    closeTimerRef.current = null
+                  }
+                  const rect = e.currentTarget.getBoundingClientRect()
+                  const offsetX =
+                    rect.left + rect.width / 2 - window.innerWidth / 2
+                  setSpotlightEntryOffset(offsetX)
+                  setSpotlightEntered(false)
                   setSpotlightIndex(realIdx)
                   setViewSide('FRONT')
                   setAddedFeedback(false)
@@ -309,7 +404,9 @@ export function TheRailSection() {
 
       {activeItem !== null && (
         <div
-          className="noolam-rail-spotlight-overlay"
+          className={`noolam-rail-spotlight-overlay ${
+            spotlightEntered ? 'is-entered' : ''
+          }`}
           role="dialog"
           aria-modal="true"
           aria-label={activeItem.name}
@@ -318,7 +415,7 @@ export function TheRailSection() {
             type="button"
             className="noolam-rail-close-btn"
             aria-label="Close garment details"
-            onClick={() => setSpotlightIndex(null)}
+            onClick={handleCloseSpotlight}
           >
             <X size={18} />
           </button>
