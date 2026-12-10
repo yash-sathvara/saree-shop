@@ -176,16 +176,22 @@ function SilkTiltCard({
     const yPct = (e.clientY - rect.top) / rect.height
     const rotateY = (xPct - 0.5) * 16
     const rotateX = (0.5 - yPct) * 16
+    const modelShiftX = (xPct - 0.5) * 14
+    const modelShiftY = (yPct - 0.5) * 10
 
     el.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`
     el.style.setProperty('--sheen-x', `${(xPct * 100).toFixed(1)}%`)
     el.style.setProperty('--sheen-y', `${(yPct * 100).toFixed(1)}%`)
+    el.style.setProperty('--model-px', `${modelShiftX.toFixed(1)}px`)
+    el.style.setProperty('--model-py', `${modelShiftY.toFixed(1)}px`)
   }
 
   const handleMouseLeave = () => {
     const el = cardRef.current
     if (!el) return
     el.style.transform = 'rotateX(0deg) rotateY(0deg)'
+    el.style.setProperty('--model-px', '0px')
+    el.style.setProperty('--model-py', '0px')
   }
 
   const handlePoke = () => {
@@ -199,14 +205,18 @@ function SilkTiltCard({
       className={`noolam-silk-card ${card.darkText ? 'is-dark-text' : ''} ${poked ? 'is-poked' : ''
         }`}
       style={{
-        backgroundColor: card.bgColor,
         color: card.darkText ? '#1c1214' : '#ffffff',
       }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={handlePoke}
     >
-      <div className="noolam-silk-card-sheen" />
+      <div
+        className="noolam-silk-card-bg"
+        style={{ backgroundColor: card.bgColor }}
+      >
+        <div className="noolam-silk-card-sheen" />
+      </div>
 
       <div className="noolam-silk-card-top">
         <h3 className="noolam-silk-card-title">

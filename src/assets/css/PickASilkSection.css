@@ -91,7 +91,6 @@
   height: 356px;
   border-radius: 22px;
   padding: 18px 18px 16px;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -100,6 +99,15 @@
   transition: transform 0.16s ease-out, box-shadow 0.3s ease;
   cursor: pointer;
   user-select: none;
+}
+
+.noolam-silk-card-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  transform: translateZ(0);
+  pointer-events: none;
 }
 
 .noolam-silk-card.is-poked {
@@ -130,6 +138,8 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+  transform: translateZ(16px);
+  transform-style: preserve-3d;
 }
 
 .noolam-silk-card-title {
@@ -175,7 +185,7 @@
   position: absolute;
   left: 50%;
   bottom: 12px;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateZ(42px);
   height: 78%;
   width: auto;
   max-width: 88%;
@@ -183,12 +193,13 @@
   object-position: bottom center;
   z-index: 2;
   pointer-events: none;
-  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.24));
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.28));
+  transition: transform 0.18s ease-out, filter 0.25s ease;
 }
 
 .noolam-silk-card:hover .noolam-silk-model-img {
-  transform: translateX(-50%) scale(1.04) translateY(-3px);
+  transform: translate3d(calc(-50% + var(--model-px, 0px)), calc(-4px + var(--model-py, 0px)), 80px) scale(1.01);
+  filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.38));
 }
 
 /* Bottom Row: Price + Add (+) Button */
@@ -198,6 +209,8 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
+  transform: translateZ(24px);
+  transform-style: preserve-3d;
 }
 
 .noolam-silk-price {
