@@ -1,15 +1,16 @@
-import { useRef } from 'react'
+import { lazy, Suspense, useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import curtainBanner from '../../assets/images/hero-banners.jpg'
-import greenModel from '../../assets/images/green-saree-model.png'
-import greenModelSit from '../../assets/images/green-saree-model-sit.png'
 import heroShowroom from '../../assets/images/hero-showroom.png'
-import redModel from '../../assets/images/red-saree-model.png'
-import redModelSit from '../../assets/images/red-saree-model-sit.png'
+import { type SareeAnimationState } from '../3d/SareeAnimationController'
 import '../../assets/css/HeroSection.css'
+
+const SareeScene = lazy(() =>
+  import('../3d/SareeScene').then((m) => ({ default: m.SareeScene })),
+)
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -33,10 +34,14 @@ export function HeroSection() {
   const storyHeritageRef = useRef<HTMLDivElement>(null)
   const redModelRef = useRef<HTMLDivElement>(null)
   const greenModelRef = useRef<HTMLDivElement>(null)
-  const redStandRef = useRef<HTMLImageElement>(null)
-  const redSitRef = useRef<HTMLImageElement>(null)
-  const greenStandRef = useRef<HTMLImageElement>(null)
-  const greenSitRef = useRef<HTMLImageElement>(null)
+  const redScrollStateRef = useRef<SareeAnimationState>({
+    walkProgress: 0,
+    sitProgress: 0,
+  })
+  const greenScrollStateRef = useRef<SareeAnimationState>({
+    walkProgress: 0,
+    sitProgress: 0,
+  })
 
   useGSAP(
     () => {
@@ -89,8 +94,8 @@ export function HeroSection() {
         opacity: 0,
         y: 20,
       })
-      gsap.set([redStandRef.current, greenStandRef.current], { opacity: 1, y: 0 })
-      gsap.set([redSitRef.current, greenSitRef.current], { opacity: 0, scale: 0.96, y: 8 })
+      gsap.set(redScrollStateRef.current, { walkProgress: 0, sitProgress: 0 })
+      gsap.set(greenScrollStateRef.current, { walkProgress: 0, sitProgress: 0 })
 
       // ------------------------------------------------------------------
       // BEAT 1 (0.00 -> 0.34): Full-screen Silk Curtain Lifts Upward -> Hero Copy
@@ -198,26 +203,38 @@ export function HeroSection() {
       )
         .fromTo(
           redModelRef.current,
-          { x: '-44vw', y: 14, scale: 0.76, rotate: 2.5, opacity: 0 },
+          { x: '-44vw', y: 14, scale: 0.78, opacity: 0 },
           {
-            keyframes: [
-              { x: '-28vw', y: 2, scale: 0.84, rotate: 1.8, opacity: 1, duration: 0.06, ease: 'power1.out' },
-              { x: '-14vw', y: 10, scale: 0.92, rotate: 1.2, opacity: 1, duration: 0.06, ease: 'power1.inOut' },
-              { x: '0vw', y: 0, scale: 1, rotate: 0, opacity: 1, duration: 0.07, ease: 'power2.out' },
-            ],
+            x: '0vw',
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.19,
+            ease: 'power2.out',
           },
+          0.65,
+        )
+        .to(
+          redScrollStateRef.current,
+          { walkProgress: 1, duration: 0.19, ease: 'none' },
           0.65,
         )
         .fromTo(
           greenModelRef.current,
-          { x: '44vw', y: 14, scale: 0.76, rotate: -2.5, opacity: 0 },
+          { x: '44vw', y: 14, scale: 0.78, opacity: 0 },
           {
-            keyframes: [
-              { x: '28vw', y: 2, scale: 0.84, rotate: -1.8, opacity: 1, duration: 0.06, ease: 'power1.out' },
-              { x: '14vw', y: 10, scale: 0.92, rotate: -1.2, opacity: 1, duration: 0.06, ease: 'power1.inOut' },
-              { x: '0vw', y: 0, scale: 1, rotate: 0, opacity: 1, duration: 0.07, ease: 'power2.out' },
-            ],
+            x: '0vw',
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.19,
+            ease: 'power2.out',
           },
+          0.65,
+        )
+        .to(
+          greenScrollStateRef.current,
+          { walkProgress: 1, duration: 0.19, ease: 'none' },
           0.65,
         )
         .to(
@@ -247,9 +264,9 @@ export function HeroSection() {
         .to(
           redModelRef.current,
           {
-            x: '-1.5vw',
-            y: 18,
-            scale: 1,
+            x: '3.2vw',
+            y: 42,
+            scale: 1.04,
             duration: 0.12,
             ease: 'power2.inOut',
           },
@@ -258,34 +275,23 @@ export function HeroSection() {
         .to(
           greenModelRef.current,
           {
-            x: '1.5vw',
-            y: 18,
-            scale: 1,
+            x: '-1.8vw',
+            y: 42,
+            scale: 1.04,
             duration: 0.12,
             ease: 'power2.inOut',
           },
           0.86,
         )
         .to(
-          [redStandRef.current, greenStandRef.current],
-          {
-            opacity: 0,
-            y: 18,
-            duration: 0.08,
-            ease: 'power2.in',
-          },
+          redScrollStateRef.current,
+          { sitProgress: 1, duration: 0.14, ease: 'none' },
           0.86,
         )
         .to(
-          [redSitRef.current, greenSitRef.current],
-          {
-            opacity: 1,
-            scale: 1,
-            y: 0,
-            duration: 0.09,
-            ease: 'power2.out',
-          },
-          0.88,
+          greenScrollStateRef.current,
+          { sitProgress: 1, duration: 0.14, ease: 'none' },
+          0.86,
         )
         .to(
           storyHeritageRef.current,
@@ -310,34 +316,24 @@ export function HeroSection() {
       {/* Layer 1.5: Models Walking In & Seating on Left/Right Sofa Chairs */}
       <div className="noolam-models-stage" aria-hidden="true">
         <div ref={redModelRef} className="noolam-model-wrap noolam-model-left">
-          <img
-            ref={redStandRef}
-            src={redModel}
-            alt="Model in crimson Kanjivaram silk saree"
-            className="noolam-model-img"
-          />
-          <img
-            ref={redSitRef}
-            src={redModelSit}
-            alt="Model seated in crimson Kanjivaram silk saree"
-            className="noolam-model-img noolam-model-img-sit"
-          />
+          <Suspense fallback={null}>
+            <SareeScene
+              scrollStateRef={redScrollStateRef}
+              variant="red"
+              yaw={0.42}
+            />
+          </Suspense>
           <div className="noolam-model-shadow" />
         </div>
 
         <div ref={greenModelRef} className="noolam-model-wrap noolam-model-right">
-          <img
-            ref={greenStandRef}
-            src={greenModel}
-            alt="Model in emerald green silk saree"
-            className="noolam-model-img"
-          />
-          <img
-            ref={greenSitRef}
-            src={greenModelSit}
-            alt="Model seated in emerald green silk saree"
-            className="noolam-model-img noolam-model-img-sit"
-          />
+          <Suspense fallback={null}>
+            <SareeScene
+              scrollStateRef={greenScrollStateRef}
+              variant="green"
+              yaw={-0.42}
+            />
+          </Suspense>
           <div className="noolam-model-shadow" />
         </div>
       </div>
