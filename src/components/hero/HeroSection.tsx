@@ -1,22 +1,34 @@
-import { lazy, Suspense, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import curtainBanner from '../../assets/images/hero-banners.jpg'
-import heroShowroom from '../../assets/images/hero-showroom.png'
-import { type SareeAnimationState } from '../3d/SareeAnimationController'
 import '../../assets/css/HeroSection.css'
-
-const SareeScene = lazy(() =>
-  import('../3d/SareeScene').then((m) => ({ default: m.SareeScene })),
-)
 
 gsap.registerPlugin(ScrollTrigger)
 
+const FRAME_MODULES = import.meta.glob<string>(
+  '../../assets/images/hero-frames/frame_*.webp',
+  { eager: true, import: 'default' },
+)
+
+const FRAME_URLS = Object.keys(FRAME_MODULES)
+  .sort()
+  .map((key) => FRAME_MODULES[key])
+
+const TOTAL_FRAMES = FRAME_URLS.length || 240
+
+const getFrameUrl = (index: number) => FRAME_URLS[index] ?? ''
+
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null)
-  const bgRef = useRef<HTMLImageElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const framesRef = useRef<(HTMLImageElement | null)[]>(
+    Array.from({ length: TOTAL_FRAMES }, () => null),
+  )
+  const currentFrameRef = useRef(0)
+
   const curtainRef = useRef<HTMLDivElement>(null)
   const curtainImgRef = useRef<HTMLImageElement>(null)
   const silkTrailRef = useRef<HTMLDivElement>(null)
@@ -28,20 +40,98 @@ export function HeroSection() {
   const subtitleRef = useRef<HTMLParagraphElement>(null)
   const ctasRef = useRef<HTMLDivElement>(null)
 
-  // Beats 2-4 refs: aisle walk-through + models walking to chairs
   const storyLoomRef = useRef<HTMLDivElement>(null)
   const storyDrapeRef = useRef<HTMLDivElement>(null)
   const storyHeritageRef = useRef<HTMLDivElement>(null)
-  const redModelRef = useRef<HTMLDivElement>(null)
-  const greenModelRef = useRef<HTMLDivElement>(null)
-  const redScrollStateRef = useRef<SareeAnimationState>({
-    walkProgress: 0,
-    sitProgress: 0,
-  })
-  const greenScrollStateRef = useRef<SareeAnimationState>({
-    walkProgress: 0,
-    sitProgress: 0,
-  })
+
+  const drawFrame = useCallback((frameIdx: number) => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const clamped = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.round(frameIdx)))
+    currentFrameRef.current = clamped
+
+    // Use requested frame or fall back to nearest loaded frame
+    let img = framesRef.current[clamped]
+    if (!img || !img.complete || img.naturalWidth === 0) {
+      for (let offset = 1; offset < TOTAL_FRAMES; offset++) {
+        const prev = framesRef.current[clamped - offset]
+        if (prev && prev.complete && prev.naturalWidth > 0) {
+          img = prev
+          break
+        }
+        const next = framesRef.current[clamped + offset]
+        if (next && next.complete && next.naturalWidth > 0) {
+          img = next
+          break
+        }
+      }
+    }
+    if (!img || !img.complete || img.naturalWidth === 0) return
+
+    const cw = canvas.width
+    const ch = canvas.height
+    const iw = img.naturalWidth
+    const ih = img.naturalHeight
+
+    // Object-fit: cover projection onto the HiDPI canvas
+    const scale = Math.max(cw / iw, ch / ih)
+    const dw = iw * scale
+    const dh = ih * scale
+    const dx = (cw - dw) * 0.5
+    const dy = (ch - dh) * 0.5
+
+    ctx.clearRect(0, 0, cw, ch)
+    ctx.drawImage(img, dx, dy, dw, dh)
+  }, [])
+
+  // Preload all 240 extracted WebP frames & keep canvas sized cleanly
+  useEffect(() => {
+    let cancelled = false
+
+    const syncCanvasSize = () => {
+      const canvas = canvasRef.current
+      if (!canvas) return
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const rect = canvas.getBoundingClientRect()
+      const targetW = Math.max(1, Math.round(rect.width * dpr))
+      const targetH = Math.max(1, Math.round(rect.height * dpr))
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW
+        canvas.height = targetH
+      }
+      drawFrame(currentFrameRef.current)
+    }
+
+    syncCanvasSize()
+    window.addEventListener('resize', syncCanvasSize)
+
+    const loadFrame = (i: number) => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = getFrameUrl(i)
+      img.onload = () => {
+        if (cancelled) return
+        framesRef.current[i] = img
+        if (i === 0 || i === currentFrameRef.current) {
+          drawFrame(currentFrameRef.current)
+        }
+      }
+    }
+
+    // Load frame 0 immediately, then batch preload the rest
+    loadFrame(0)
+    for (let i = 1; i < TOTAL_FRAMES; i++) {
+      loadFrame(i)
+    }
+
+    return () => {
+      cancelled = true
+      window.removeEventListener('resize', syncCanvasSize)
+    }
+  }, [drawFrame])
 
   useGSAP(
     () => {
@@ -49,14 +139,15 @@ export function HeroSection() {
       if (!section) return
 
       const navbarEl = document.querySelector('.noolam-nav-wrapper')
+      const frameProxy = { frame: 0 }
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: '+=460%',
+          end: '+=420%',
           pin: true,
-          scrub: 0.85,
+          scrub: 0.6,
           anticipatePin: 1,
           onLeave: () => {
             if (navbarEl) {
@@ -83,23 +174,21 @@ export function HeroSection() {
         },
       })
 
-      // Initial state at scroll = 0: hero-banners.jpg covers full screen
       gsap.set(curtainRef.current, {
         yPercent: 0,
         borderBottomLeftRadius: '0% 0%',
         borderBottomRightRadius: '0% 0%',
       })
       gsap.set(curtainImgRef.current, { scale: 1.02 })
-      gsap.set([storyLoomRef.current, storyDrapeRef.current, storyHeritageRef.current], {
-        opacity: 0,
-        y: 20,
-      })
-      gsap.set(redScrollStateRef.current, { walkProgress: 0, sitProgress: 0 })
-      gsap.set(greenScrollStateRef.current, { walkProgress: 0, sitProgress: 0 })
+      gsap.set(
+        [storyLoomRef.current, storyDrapeRef.current, storyHeritageRef.current],
+        {
+          opacity: 0,
+          y: 20,
+        },
+      )
 
-      // ------------------------------------------------------------------
-      // BEAT 1 (0.00 -> 0.34): Full-screen Silk Curtain Lifts Upward -> Hero Copy
-      // ------------------------------------------------------------------
+      // Beat 1 (0.00 -> 0.28): Silk Curtain Lifts Upward -> Hero Copy
       tl.to(
         scrollHintRef.current,
         { opacity: 0, y: 12, duration: 0.06, ease: 'power1.out' },
@@ -107,7 +196,7 @@ export function HeroSection() {
       )
         .to(
           curtainImgRef.current,
-          { scale: 1.08, duration: 0.22, ease: 'power1.inOut' },
+          { scale: 1.08, duration: 0.2, ease: 'power1.inOut' },
           0,
         )
         .to(
@@ -116,7 +205,7 @@ export function HeroSection() {
             yPercent: -112,
             borderBottomLeftRadius: '50% 24%',
             borderBottomRightRadius: '50% 24%',
-            duration: 0.24,
+            duration: 0.22,
             ease: 'power2.inOut',
           },
           0.02,
@@ -133,170 +222,83 @@ export function HeroSection() {
           0.16,
         )
         .fromTo(
-          bgRef.current,
-          { scale: 1.08 },
-          { scale: 1, duration: 0.24, ease: 'power2.out' },
-          0.06,
-        )
-        .fromTo(
           titleRef.current,
           { opacity: 0, y: 24 },
           { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' },
-          0.14,
+          0.12,
         )
         .fromTo(
           [eyebrowRef.current, subtitleRef.current, ctasRef.current],
           { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 0.12, stagger: 0.03, ease: 'power2.out' },
-          0.21,
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.12,
+            stagger: 0.03,
+            ease: 'power2.out',
+          },
+          0.18,
         )
 
-      // ------------------------------------------------------------------
-      // BEAT 2 (0.40 -> 0.64): Walk Down the Central Aisle + "01 · THE LOOM"
-      // ------------------------------------------------------------------
+      // Scrub all 240 frames of Hero-video.mp4 across the showroom walkthrough & seating
+      tl.to(
+        frameProxy,
+        {
+          frame: TOTAL_FRAMES - 1,
+          duration: 0.9,
+          ease: 'none',
+          onUpdate: () => {
+            drawFrame(frameProxy.frame)
+          },
+        },
+        0.1,
+      )
+
+      // Fade out hero copy + navbar as the camera advances into the showroom
       tl.to(
         heroCopyRef.current,
         { opacity: 0, y: -24, duration: 0.09, ease: 'power2.in' },
-        0.4,
+        0.34,
       )
       if (navbarEl) {
         tl.to(
           navbarEl,
-          { opacity: 0, y: -20, pointerEvents: 'none', duration: 0.09, ease: 'power2.in' },
-          0.4,
+          {
+            opacity: 0,
+            y: -20,
+            pointerEvents: 'none',
+            duration: 0.09,
+            ease: 'power2.in',
+          },
+          0.34,
         )
       }
 
+      // Story Beat Captions synced to Hero-video.mp4 progression
       tl.to(
-        bgRef.current,
-        {
-          scale: 1.85,
-          transformOrigin: '54% 46%',
-          duration: 0.25,
-          ease: 'power1.inOut',
-        },
-        0.42,
+        storyLoomRef.current,
+        { opacity: 1, y: 0, duration: 0.07, ease: 'power2.out' },
+        0.4,
       )
         .to(
           storyLoomRef.current,
-          { opacity: 1, y: 0, duration: 0.08, ease: 'power2.out' },
-          0.47,
-        )
-        .to(
-          storyLoomRef.current,
-          { opacity: 0, y: -12, duration: 0.07, ease: 'power2.in' },
-          0.59,
-        )
-
-      // ------------------------------------------------------------------
-      // BEAT 3 (0.65 -> 0.86): Models Walk In From Both Sides + "03 · THE DRAPE"
-      // ------------------------------------------------------------------
-      tl.to(
-        bgRef.current,
-        {
-          scale: 2.25,
-          transformOrigin: '58% 49%',
-          duration: 0.2,
-          ease: 'power1.inOut',
-        },
-        0.65,
-      )
-        .fromTo(
-          redModelRef.current,
-          { x: '-44vw', y: 14, scale: 0.78, opacity: 0 },
-          {
-            x: '0vw',
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.19,
-            ease: 'power2.out',
-          },
-          0.65,
-        )
-        .to(
-          redScrollStateRef.current,
-          { walkProgress: 1, duration: 0.19, ease: 'none' },
-          0.65,
-        )
-        .fromTo(
-          greenModelRef.current,
-          { x: '44vw', y: 14, scale: 0.78, opacity: 0 },
-          {
-            x: '0vw',
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.19,
-            ease: 'power2.out',
-          },
-          0.65,
-        )
-        .to(
-          greenScrollStateRef.current,
-          { walkProgress: 1, duration: 0.19, ease: 'none' },
-          0.65,
+          { opacity: 0, y: -12, duration: 0.06, ease: 'power2.in' },
+          0.54,
         )
         .to(
           storyDrapeRef.current,
           { opacity: 1, y: 0, duration: 0.07, ease: 'power2.out' },
-          0.7,
+          0.6,
         )
         .to(
           storyDrapeRef.current,
           { opacity: 0, y: -12, duration: 0.06, ease: 'power2.in' },
-          0.81,
-        )
-
-      // ------------------------------------------------------------------
-      // BEAT 4 (0.86 -> 1.00): Models Sit on Sofa Chairs + "04 · THE HERITAGE"
-      // ------------------------------------------------------------------
-      tl.to(
-        bgRef.current,
-        {
-          scale: 2.55,
-          transformOrigin: '60% 51%',
-          duration: 0.14,
-          ease: 'power2.out',
-        },
-        0.86,
-      )
-        .to(
-          redModelRef.current,
-          {
-            x: '3.2vw',
-            y: 42,
-            scale: 1.04,
-            duration: 0.12,
-            ease: 'power2.inOut',
-          },
-          0.86,
-        )
-        .to(
-          greenModelRef.current,
-          {
-            x: '-1.8vw',
-            y: 42,
-            scale: 1.04,
-            duration: 0.12,
-            ease: 'power2.inOut',
-          },
-          0.86,
-        )
-        .to(
-          redScrollStateRef.current,
-          { sitProgress: 1, duration: 0.14, ease: 'none' },
-          0.86,
-        )
-        .to(
-          greenScrollStateRef.current,
-          { sitProgress: 1, duration: 0.14, ease: 'none' },
-          0.86,
+          0.76,
         )
         .to(
           storyHeritageRef.current,
-          { opacity: 1, y: 0, duration: 0.09, ease: 'power2.out' },
-          0.9,
+          { opacity: 1, y: 0, duration: 0.08, ease: 'power2.out' },
+          0.84,
         )
     },
     { scope: sectionRef },
@@ -304,39 +306,13 @@ export function HeroSection() {
 
   return (
     <section id="home" ref={sectionRef} className="noolam-hero">
-      {/* Layer 1: Boutique Showroom Background (zooms down central aisle) */}
-      <img
-        ref={bgRef}
-        src={heroShowroom}
-        alt="NOOLAM Kanchipuram Silk Saree Boutique Showroom"
-        className="noolam-hero-bg"
+      {/* Layer 1: HTML Canvas Frame Scrubber (Hero-video.mp4 frames) */}
+      <canvas
+        ref={canvasRef}
+        className="noolam-hero-canvas"
+        aria-label="NOOLAM Kanchipuram Silk Saree Boutique Showroom"
       />
       <div className="noolam-hero-scrim" />
-
-      {/* Layer 1.5: Models Walking In & Seating on Left/Right Sofa Chairs */}
-      <div className="noolam-models-stage" aria-hidden="true">
-        <div ref={redModelRef} className="noolam-model-wrap noolam-model-left">
-          <Suspense fallback={null}>
-            <SareeScene
-              scrollStateRef={redScrollStateRef}
-              variant="red"
-              yaw={0.42}
-            />
-          </Suspense>
-          <div className="noolam-model-shadow" />
-        </div>
-
-        <div ref={greenModelRef} className="noolam-model-wrap noolam-model-right">
-          <Suspense fallback={null}>
-            <SareeScene
-              scrollStateRef={greenScrollStateRef}
-              variant="green"
-              yaw={-0.42}
-            />
-          </Suspense>
-          <div className="noolam-model-shadow" />
-        </div>
-      </div>
 
       {/* Layer 2: Initial Hero Copy & CTAs */}
       <div ref={heroCopyRef} className="noolam-hero-content">
@@ -371,7 +347,7 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Layer 2.5: Story Captions for Beats 2–4 */}
+      {/* Layer 2.5: Story Captions */}
       <div ref={storyLoomRef} className="noolam-story-caption is-right">
         <span className="noolam-story-tag">01 · THE LOOM</span>
         <h2 className="noolam-story-heading">

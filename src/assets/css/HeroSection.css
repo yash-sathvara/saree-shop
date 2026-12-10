@@ -464,11 +464,13 @@
   background-color: #1a0709;
 }
 
+.noolam-hero-canvas,
 .noolam-hero-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: cover;
   object-position: 50% 44%;
   will-change: transform;
