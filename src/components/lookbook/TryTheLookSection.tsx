@@ -52,6 +52,45 @@ export function TryTheLookSection() {
     { scope: sectionRef },
   )
 
+  useGSAP(
+    () => {
+      if (!inspectedLook || !sectionRef.current) return
+      const pins = sectionRef.current.querySelectorAll('.noolam-hotspot-pin')
+      const topbar = sectionRef.current.querySelector('.noolam-inspector-topbar')
+      const pills = sectionRef.current.querySelector('.noolam-look-pills')
+
+      if (topbar) {
+        gsap.fromTo(
+          topbar,
+          { opacity: 0, y: -10 },
+          { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', delay: 0.12 },
+        )
+      }
+      if (pills) {
+        gsap.fromTo(
+          pills,
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', delay: 0.16 },
+        )
+      }
+      if (pins.length > 0) {
+        gsap.fromTo(
+          pins,
+          { scale: 0, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 0.34,
+            stagger: 0.04,
+            delay: 0.25,
+            ease: 'back.out(1.7)',
+          },
+        )
+      }
+    },
+    { scope: sectionRef, dependencies: [inspectedLook?.id] },
+  )
+
   const currentLook = inspectedLook ?? LOOKS[centerIndex]
 
   const totalPrice = useMemo(
@@ -110,18 +149,45 @@ export function TryTheLookSection() {
     if (offset < -total / 2) offset += total
 
     const abs = Math.abs(offset)
+    const isInspecting = inspectedLook !== null
+
+    if (isInspecting) {
+      if (offset === 0) {
+        return {
+          transform: 'translateX(0px) translateY(-10px) scale(1.16)',
+          opacity: 1,
+          zIndex: 14,
+          filter: 'none',
+          pointerEvents: 'auto' as const,
+        }
+      }
+
+      const sideShift = offset < 0 ? -560 : 560
+      const translateX = offset * 175 + sideShift
+      const scale = Math.max(0.58, 1 - abs * 0.14)
+      return {
+        transform: `translateX(${translateX}px) scale(${scale})`,
+        opacity: 0,
+        zIndex: 10 - abs,
+        filter: 'none',
+        pointerEvents: 'none' as const,
+      }
+    }
+
     const translateX = offset * 175
     const scale = Math.max(0.58, 1 - abs * 0.14)
-    const opacity = abs > 3 ? 0 : Math.max(0.25, 1 - abs * 0.24)
+    const opacity = abs > 2 ? 0 : abs === 0 ? 1 : abs === 1 ? 0.85 : 0.55
     const blur = abs >= 2 ? (abs - 1) * 1.4 : 0
-    const zIndex = 10 - abs
+    const zIndex = 10 - abs * 2
 
     return {
       transform: `translateX(${translateX}px) scale(${scale})`,
       opacity,
       zIndex,
       filter: blur > 0 ? `blur(${blur}px)` : 'none',
-      pointerEvents: (abs > 3 ? 'none' : 'auto') as 'none' | 'auto',
+      visibility: (abs > 3 ? 'hidden' : 'visible') as 'hidden' | 'visible',
+      transition: abs > 3 ? 'none' : undefined,
+      pointerEvents: (abs > 2 ? 'none' : 'auto') as 'none' | 'auto',
     }
   }
 
@@ -129,86 +195,29 @@ export function TryTheLookSection() {
     <section
       id="try-the-look"
       ref={sectionRef}
-      className="noolam-lookbook-section"
+      className={`noolam-lookbook-section ${inspectedLook ? 'is-inspecting' : ''}`}
     >
       <div className="noolam-lookbook-inner">
-        {!inspectedLook ? (
-          <>
-            <div className="noolam-lookbook-header">
-              <div>
-                <div className="noolam-lookbook-eyebrow">
-                  STYLED HEAD TO TOE
-                </div>
-                <h2 className="noolam-lookbook-title">
-                  Try the{' '}
-                  <span className="noolam-lookbook-title-accent">Look.</span>
-                </h2>
-                <p className="noolam-lookbook-subtitle">
-                  Eight looks, styled head to toe. Tap a look to see the pieces.
-                </p>
-              </div>
-            </div>
+        <div
+          className={`noolam-lookbook-header ${
+            inspectedLook ? 'is-collapsed' : ''
+          }`}
+        >
+          <div>
+            <div className="noolam-lookbook-eyebrow">STYLED HEAD TO TOE</div>
+            <h2 className="noolam-lookbook-title">
+              Try the{' '}
+              <span className="noolam-lookbook-title-accent">Look.</span>
+            </h2>
+            <p className="noolam-lookbook-subtitle">
+              Eight looks, styled head to toe. Tap a look to see the pieces.
+            </p>
+          </div>
+        </div>
 
-            <div className="noolam-runway-wrap">
-              <div ref={activeVisualRef} className="noolam-runway-stage">
-                <button
-                  type="button"
-                  className="noolam-runway-nav-btn is-prev"
-                  aria-label="Previous look"
-                  onClick={() => handleShift(-1)}
-                >
-                  <ChevronLeft size={18} />
-                </button>
-
-                {LOOKS.map((look, idx) => (
-                  <button
-                    key={look.id}
-                    type="button"
-                    style={getCarouselStyle(idx)}
-                    className={`noolam-runway-model-btn ${idx === centerIndex ? 'is-center' : ''
-                      }`}
-                    onClick={() =>
-                      idx === centerIndex
-                        ? handleOpenLook(look, idx)
-                        : setCenterIndex(idx)
-                    }
-                  >
-                    <img
-                      src={look.image}
-                      alt={look.title}
-                      className="noolam-runway-model-img"
-                    />
-                    <span className="noolam-runway-model-pill">
-                      {idx === centerIndex ? `Inspect · ${look.title}` : look.title}
-                    </span>
-                  </button>
-                ))}
-
-                <button
-                  type="button"
-                  className="noolam-runway-nav-btn is-next"
-                  aria-label="Next look"
-                  onClick={() => handleShift(1)}
-                >
-                  <ChevronRight size={18} />
-                </button>
-              </div>
-
-              <PiecesSidebar
-                look={currentLook}
-                activePieceId={activePieceId}
-                selectedPieceIds={selectedPieceIds}
-                totalPrice={totalPrice}
-                addedFeedback={addedFeedback}
-                onHoverPiece={setActivePieceId}
-                onTogglePiece={togglePiece}
-                onAddFullLook={handleAddFullLook}
-              />
-            </div>
-          </>
-        ) : (
-          <div className="noolam-inspector-wrap">
-            <div className="noolam-inspector-stage">
+        <div className="noolam-runway-wrap">
+          <div className="noolam-runway-stage">
+            {inspectedLook && (
               <div className="noolam-inspector-topbar">
                 <div>
                   <span className="noolam-inspector-code">
@@ -227,57 +236,129 @@ export function TryTheLookSection() {
                   <span>All 8 Looks</span>
                 </button>
               </div>
+            )}
 
-              <div ref={activeVisualRef} className="noolam-model-hotspot-box">
-                <img
-                  src={inspectedLook.image}
-                  alt={inspectedLook.title}
-                  className="noolam-inspector-img"
-                />
-                {inspectedLook.pieces.map((piece) => (
-                  <button
-                    key={piece.id}
-                    type="button"
-                    style={{ left: `${piece.x}%`, top: `${piece.y}%` }}
-                    className={`noolam-hotspot-pin ${activePieceId === piece.id ? 'is-active' : ''
-                      }`}
-                    aria-label={`${piece.number}. ${piece.name}`}
-                    title={`${piece.name} — ${formatINR(piece.price)}`}
-                    onMouseEnter={() => setActivePieceId(piece.id)}
-                    onClick={() => setActivePieceId(piece.id)}
-                  >
-                    {piece.number}
-                  </button>
-                ))}
-              </div>
+            {!inspectedLook && (
+              <button
+                type="button"
+                className="noolam-runway-nav-btn is-prev"
+                aria-label="Previous look"
+                onClick={() => handleShift(-1)}
+              >
+                <ChevronLeft size={18} />
+              </button>
+            )}
 
+            {LOOKS.map((look, idx) => {
+              const isCenter = idx === centerIndex
+              const showHotspots = Boolean(inspectedLook && isCenter)
+
+              return (
+                <div
+                  key={look.id}
+                  ref={isCenter ? activeVisualRef : undefined}
+                  style={getCarouselStyle(idx)}
+                  className={`noolam-runway-model-btn ${
+                    isCenter ? 'is-center' : ''
+                  } ${showHotspots ? 'is-zoomed' : ''}`}
+                  role={!showHotspots ? 'button' : undefined}
+                  tabIndex={!showHotspots ? 0 : undefined}
+                  onClick={() => {
+                    if (inspectedLook) return
+                    if (isCenter) {
+                      handleOpenLook(look, idx)
+                    } else {
+                      setCenterIndex(idx)
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (inspectedLook) return
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      if (isCenter) {
+                        handleOpenLook(look, idx)
+                      } else {
+                        setCenterIndex(idx)
+                      }
+                    }
+                  }}
+                >
+                  <div className="noolam-model-hotspot-box">
+                    <img
+                      src={look.image}
+                      alt={look.title}
+                      className="noolam-runway-model-img"
+                    />
+                    {showHotspots &&
+                      look.pieces.map((piece) => (
+                        <button
+                          key={piece.id}
+                          type="button"
+                          style={{ left: `${piece.x}%`, top: `${piece.y}%` }}
+                          className={`noolam-hotspot-pin ${
+                            activePieceId === piece.id ? 'is-active' : ''
+                          }`}
+                          aria-label={`${piece.number}. ${piece.name}`}
+                          title={`${piece.name} — ${formatINR(piece.price)}`}
+                          onMouseEnter={() => setActivePieceId(piece.id)}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setActivePieceId(piece.id)
+                          }}
+                        >
+                          {piece.number}
+                        </button>
+                      ))}
+                  </div>
+                  {!inspectedLook && (
+                    <span className="noolam-runway-model-pill">
+                      {isCenter ? `Inspect · ${look.title}` : look.title}
+                    </span>
+                  )}
+                </div>
+              )
+            })}
+
+            {!inspectedLook && (
+              <button
+                type="button"
+                className="noolam-runway-nav-btn is-next"
+                aria-label="Next look"
+                onClick={() => handleShift(1)}
+              >
+                <ChevronRight size={18} />
+              </button>
+            )}
+
+            {inspectedLook && (
               <div className="noolam-look-pills">
                 {LOOKS.map((look, idx) => (
                   <button
                     key={look.id}
                     type="button"
-                    className={`noolam-look-pill ${inspectedLook.id === look.id ? 'is-active' : ''
-                      }`}
+                    className={`noolam-look-pill ${
+                      inspectedLook.id === look.id ? 'is-active' : ''
+                    }`}
                     onClick={() => handleOpenLook(look, idx)}
                   >
                     {look.code}
                   </button>
                 ))}
               </div>
-            </div>
-
-            <PiecesSidebar
-              look={inspectedLook}
-              activePieceId={activePieceId}
-              selectedPieceIds={selectedPieceIds}
-              totalPrice={totalPrice}
-              addedFeedback={addedFeedback}
-              onHoverPiece={setActivePieceId}
-              onTogglePiece={togglePiece}
-              onAddFullLook={handleAddFullLook}
-            />
+            )}
           </div>
-        )}
+
+          <PiecesSidebar
+            look={currentLook}
+            activePieceId={activePieceId}
+            selectedPieceIds={selectedPieceIds}
+            totalPrice={totalPrice}
+            addedFeedback={addedFeedback}
+            onHoverPiece={setActivePieceId}
+            onTogglePiece={togglePiece}
+            onAddFullLook={handleAddFullLook}
+          />
+        </div>
       </div>
     </section>
   )
@@ -311,8 +392,9 @@ function PiecesSidebar({
         return (
           <div
             key={piece.id}
-            className={`noolam-piece-row ${activePieceId === piece.id ? 'is-active' : ''
-              }`}
+            className={`noolam-piece-row ${
+              activePieceId === piece.id ? 'is-active' : ''
+            }`}
             onMouseEnter={() => onHoverPiece(piece.id)}
             onClick={() => onHoverPiece(piece.id)}
           >
