@@ -20,17 +20,58 @@ gsap.registerPlugin(ScrollTrigger)
 const formatINR = (amount: number) =>
   `₹${amount.toLocaleString('en-IN')}`
 
+const CARD_GAP = 16
+const getCardScale = (step: number) => Math.max(0.74, 1.04 - step * 0.085)
+const getProjectedWidth = (step: number) =>
+  220 * getCardScale(step) * Math.cos((step * 10 * Math.PI) / 180)
+
+const computeCarouselStyle = (offset: number) => {
+  const abs = Math.abs(offset)
+  const fullSteps = Math.floor(abs)
+  const frac = abs - fullSteps
+
+  let dist = 0
+  for (let k = 1; k <= fullSteps; k++) {
+    dist += getProjectedWidth(k - 1) / 2 + CARD_GAP + getProjectedWidth(k) / 2
+  }
+  if (frac > 0) {
+    dist +=
+      frac *
+      (getProjectedWidth(fullSteps) / 2 +
+        CARD_GAP +
+        getProjectedWidth(fullSteps + 1) / 2)
+  }
+
+  const translateX = (offset >= 0 ? 1 : -1) * dist
+  const translateY = abs * 6
+  const rotateY = offset * 10
+  const scale = getCardScale(abs)
+  const opacity = abs > 3.4 ? 0 : abs > 2.5 ? Math.max(0, 1 - (abs - 2.5) * 0.6) : 1
+
+  return {
+    transform: `translateX(${translateX.toFixed(1)}px) translateY(${translateY.toFixed(1)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(4)})`,
+    opacity: opacity.toFixed(3),
+    zIndex: String(20 - Math.round(abs)),
+    pointerEvents: abs > 3.2 ? 'none' : 'auto',
+  }
+}
+
 export function SilkInMotionSection() {
   const sectionRef = useRef<HTMLElement>(null)
+  const carouselRef = useRef<HTMLDivElement>(null)
+  const cardBtnRefs = useRef<(HTMLButtonElement | null)[]>([])
   const activeCardRef = useRef<HTMLDivElement>(null)
   const cardVideoRefs = useRef<(HTMLVideoElement | null)[]>([])
   const audioCtxRef = useRef<AudioContext | null>(null)
   const audioTimerRef = useRef<number | null>(null)
+  const scrollPosRef = useRef({ current: 3, target: 3, lastWheelAt: 0 })
 
   const [centerIdx, setCenterIdx] = useState(3) // Start on Marina Morning (REEL 02)
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
   const [modalIdx, setModalIdx] = useState<number | null>(null)
-  const [isMuted, setIsMuted] = useState(false)
+  const [modalDir, setModalDir] = useState<1 | -1>(1)
+  const [modalDuration, setModalDuration] = useState<number>(7)
+  const [isMuted, setIsMuted] = useState(true)
   const [likedIds, setLikedIds] = useState<string[]>([])
   const [addedFeedback, setAddedFeedback] = useState(false)
   const { addToCartWithFlight } = useCart()
@@ -122,9 +163,11 @@ export function SilkInMotionSection() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setModalIdx(null)
       if (e.key === 'ArrowRight') {
+        setModalDir(1)
         setModalIdx((i) => (i === null ? null : (i + 1) % REEL_STORIES.length))
       }
       if (e.key === 'ArrowLeft') {
+        setModalDir(-1)
         setModalIdx((i) =>
           i === null
             ? null
@@ -136,6 +179,81 @@ export function SilkInMotionSection() {
     return () => {
       document.body.style.overflow = prev
       window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [modalIdx])
+
+  // Continuous inertia horizontal wheel scroll & rAF card positioning
+  useEffect(() => {
+    const el = carouselRef.current
+    if (!el || modalIdx !== null) return
+
+    const total = REEL_STORIES.length
+    let rafId = 0
+
+    const applyTransforms = (pos: number) => {
+      for (let i = 0; i < total; i++) {
+        const cardEl = cardBtnRefs.current[i]
+        if (!cardEl) continue
+        let offset = (((i - pos) % total) + total) % total
+        if (offset > total / 2) offset -= total
+        const style = computeCarouselStyle(offset)
+        cardEl.style.transform = style.transform
+        cardEl.style.opacity = style.opacity
+        cardEl.style.zIndex = style.zIndex
+        cardEl.style.pointerEvents = style.pointerEvents
+      }
+    }
+
+    applyTransforms(scrollPosRef.current.current)
+
+    const tick = () => {
+      const state = scrollPosRef.current
+      const now = performance.now()
+
+      // After wheel stops, gently settle target to nearest card center
+      if (
+        now - state.lastWheelAt > 140 &&
+        Math.abs(state.target - state.current) < 0.08
+      ) {
+        const snapped = Math.round(state.target)
+        if (Math.abs(state.target - snapped) > 0.001) {
+          state.target += (snapped - state.target) * 0.14
+        } else {
+          state.target = snapped
+        }
+      }
+
+      const diff = state.target - state.current
+      if (Math.abs(diff) > 0.0005) {
+        state.current += diff * 0.11
+      } else {
+        state.current = state.target
+      }
+
+      applyTransforms(state.current)
+
+      const nearest = ((Math.round(state.current) % total) + total) % total
+      setCenterIdx((prev) => (prev === nearest ? prev : nearest))
+
+      rafId = window.requestAnimationFrame(tick)
+    }
+
+    rafId = window.requestAnimationFrame(tick)
+
+    const onWheel = (e: WheelEvent) => {
+      const delta =
+        Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX
+      if (delta === 0) return
+
+      e.preventDefault()
+      scrollPosRef.current.target += delta * 0.0045
+      scrollPosRef.current.lastWheelAt = performance.now()
+    }
+
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      el.removeEventListener('wheel', onWheel)
     }
   }, [modalIdx])
 
@@ -151,7 +269,15 @@ export function SilkInMotionSection() {
   }
 
   const shiftCarousel = (dir: -1 | 1) => {
-    setCenterIdx((prev) => (prev + dir + REEL_STORIES.length) % REEL_STORIES.length)
+    scrollPosRef.current.target = Math.round(scrollPosRef.current.target) + dir
+  }
+
+  const scrollToCard = (idx: number) => {
+    const total = REEL_STORIES.length
+    const cur = Math.round(scrollPosRef.current.target)
+    let delta = (((idx - cur) % total) + total) % total
+    if (delta > total / 2) delta -= total
+    scrollPosRef.current.target = cur + delta
   }
 
   const toggleLike = (id: string) => {
@@ -177,27 +303,6 @@ export function SilkInMotionSection() {
     })
     setAddedFeedback(true)
     window.setTimeout(() => setAddedFeedback(false), 1600)
-  }
-
-  const getCarouselStyle = (idx: number) => {
-    const total = REEL_STORIES.length
-    let offset = idx - centerIdx
-    if (offset > total / 2) offset -= total
-    if (offset < -total / 2) offset += total
-
-    const abs = Math.abs(offset)
-    const translateX = offset * 252
-    const translateY = abs * 10
-    const rotateY = offset * -12
-    const scale = Math.max(0.68, 1.04 - abs * 0.1)
-    const opacity = abs > 3 ? 0 : Math.max(0.45, 1 - abs * 0.16)
-
-    return {
-      transform: `translateX(${translateX}px) translateY(${translateY}px) rotateY(${rotateY}deg) scale(${scale})`,
-      opacity,
-      zIndex: 20 - abs,
-      pointerEvents: (abs > 3 ? 'none' : 'auto') as 'none' | 'auto',
-    }
   }
 
   const prevModalIdx =
@@ -247,14 +352,16 @@ export function SilkInMotionSection() {
       </div>
 
       {/* 3D Curved Video Reel Carousel */}
-      <div className="noolam-reels-carousel">
+      <div ref={carouselRef} className="noolam-reels-carousel">
         {REEL_STORIES.map((reel, idx) => {
           const isCenter = idx === centerIdx
           return (
             <button
               key={reel.id}
+              ref={(el) => {
+                cardBtnRefs.current[idx] = el
+              }}
               type="button"
-              style={getCarouselStyle(idx)}
               className={`noolam-reel-thumb-card ${isCenter ? 'is-center' : ''}`}
               onMouseEnter={() => handleCardHover(idx, true)}
               onMouseLeave={() => handleCardHover(idx, false)}
@@ -263,7 +370,7 @@ export function SilkInMotionSection() {
                   setModalIdx(idx)
                   setAddedFeedback(false)
                 } else {
-                  setCenterIdx(idx)
+                  scrollToCard(idx)
                 }
               }}
             >
@@ -290,11 +397,11 @@ export function SilkInMotionSection() {
               </div>
 
               <span className="noolam-reel-hover-badge" aria-hidden="true">
-                {hoveredIdx === idx ? (
-                  <Pause size={18} fill="currentColor" />
-                ) : (
-                  <Pause size={18} fill="currentColor" />
-                )}
+                <Pause
+                  size={18}
+                  fill="currentColor"
+                  opacity={hoveredIdx === idx ? 1 : 0.9}
+                />
               </span>
 
               <div className="noolam-reel-card-bottom">
@@ -327,8 +434,9 @@ export function SilkInMotionSection() {
             <div className="noolam-reel-stage">
               <button
                 type="button"
-                className="noolam-reel-side-card"
+                className="noolam-reel-side-card is-prev"
                 onClick={() => {
+                  setModalDir(-1)
                   setModalIdx(prevModalIdx)
                   setAddedFeedback(false)
                 }}
@@ -346,15 +454,38 @@ export function SilkInMotionSection() {
                 </span>
               </button>
 
-              <div ref={activeCardRef} className="noolam-reel-active-card">
+              <div
+                key={activeModalReel.id}
+                ref={activeCardRef}
+                className={`noolam-reel-active-card ${
+                  modalDir > 0 ? 'is-slide-next' : 'is-slide-prev'
+                }`}
+                style={
+                  {
+                    '--story-duration': `${modalDuration}s`,
+                  } as React.CSSProperties
+                }
+              >
                 <video
                   src={activeModalReel.video}
                   poster={activeModalReel.poster}
                   className="noolam-reel-active-video"
                   autoPlay
-                  loop
                   muted={isMuted}
                   playsInline
+                  onLoadedMetadata={(e) => {
+                    const dur = e.currentTarget.duration
+                    if (Number.isFinite(dur) && dur > 0) {
+                      setModalDuration(dur)
+                    }
+                  }}
+                  onEnded={() => {
+                    setModalDir(1)
+                    setModalIdx((i) =>
+                      i === null ? null : (i + 1) % REEL_STORIES.length,
+                    )
+                    setAddedFeedback(false)
+                  }}
                 />
                 <div className="noolam-reel-active-scrim" />
 
@@ -363,13 +494,12 @@ export function SilkInMotionSection() {
                     {REEL_STORIES.map((story, idx) => (
                       <span
                         key={story.id}
-                        className={`noolam-reel-progress-bar ${
-                          idx < modalIdx
+                        className={`noolam-reel-progress-bar ${idx < modalIdx
                             ? 'is-done'
                             : idx === modalIdx
                               ? 'is-active'
                               : ''
-                        }`}
+                          }`}
                       />
                     ))}
                   </div>
@@ -431,9 +561,8 @@ export function SilkInMotionSection() {
 
                       <button
                         type="button"
-                        className={`noolam-reel-heart-btn ${
-                          likedIds.includes(activeModalReel.id) ? 'is-liked' : ''
-                        }`}
+                        className={`noolam-reel-heart-btn ${likedIds.includes(activeModalReel.id) ? 'is-liked' : ''
+                          }`}
                         aria-label={`Save ${activeModalReel.title}`}
                         onClick={() => toggleLike(activeModalReel.id)}
                       >
@@ -453,8 +582,9 @@ export function SilkInMotionSection() {
 
               <button
                 type="button"
-                className="noolam-reel-side-card"
+                className="noolam-reel-side-card is-next"
                 onClick={() => {
+                  setModalDir(1)
                   setModalIdx(nextModalIdx)
                   setAddedFeedback(false)
                 }}

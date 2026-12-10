@@ -59,27 +59,8 @@ export function FeelTheDrapeSection() {
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
-
-    const tryPlayWithSound = () => {
-      video.muted = false
-      video.play().catch(() => {
-        // Fallback if browser blocks unmuted autoplay before first gesture
-        video.muted = true
-        void video.play()
-      })
-    }
-
-    tryPlayWithSound()
-
-    const unlockSound = () => {
-      if (video.muted) {
-        video.muted = false
-        void video.play()
-      }
-    }
-
-    window.addEventListener('pointerdown', unlockSound, { once: true })
-    return () => window.removeEventListener('pointerdown', unlockSound)
+    video.muted = true
+    void video.play()
   }, [])
 
   return (
@@ -114,6 +95,7 @@ export function FeelTheDrapeSection() {
               className="noolam-drape-video"
               autoPlay
               loop
+              muted
               playsInline
             />
           </div>

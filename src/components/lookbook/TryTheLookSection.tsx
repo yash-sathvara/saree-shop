@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -15,7 +15,9 @@ const formatINR = (amount: number) =>
 
 export function TryTheLookSection() {
   const sectionRef = useRef<HTMLElement>(null)
+  const runwayRef = useRef<HTMLDivElement>(null)
   const activeVisualRef = useRef<HTMLDivElement>(null)
+  const wheelStateRef = useRef({ accum: 0, lastStepAt: 0 })
   const { addToCartWithFlight } = useCart()
   const [centerIndex, setCenterIndex] = useState(2) // Start focused on Rani Pink Peacock
   const [inspectedLook, setInspectedLook] = useState<LookItem | null>(null)
@@ -119,6 +121,33 @@ export function TryTheLookSection() {
     setCenterIndex((prev) => (prev + dir + LOOKS.length) % LOOKS.length)
   }
 
+  // Horizontal wheel scroll inside the runway carousel; vertical page scroll outside
+  useEffect(() => {
+    const el = runwayRef.current
+    if (!el || inspectedLook !== null) return
+
+    const onWheel = (e: WheelEvent) => {
+      const delta =
+        Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX
+      if (delta === 0) return
+
+      e.preventDefault()
+      const now = performance.now()
+      if (now - wheelStateRef.current.lastStepAt < 180) return
+
+      wheelStateRef.current.accum += delta
+      if (Math.abs(wheelStateRef.current.accum) >= 45) {
+        const dir: -1 | 1 = wheelStateRef.current.accum > 0 ? 1 : -1
+        wheelStateRef.current.accum = 0
+        wheelStateRef.current.lastStepAt = now
+        setCenterIndex((prev) => (prev + dir + LOOKS.length) % LOOKS.length)
+      }
+    }
+
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [inspectedLook])
+
   const handleAddFullLook = (buttonEl: HTMLElement | null) => {
     const selected = currentLook.pieces.filter((p) =>
       selectedPieceIds.includes(p.id),
@@ -215,7 +244,7 @@ export function TryTheLookSection() {
           </div>
         </div>
 
-        <div className="noolam-runway-wrap">
+        <div ref={runwayRef} className="noolam-runway-wrap">
           <div className="noolam-runway-stage">
             {inspectedLook && (
               <div className="noolam-inspector-topbar">
