@@ -17,7 +17,7 @@ const FRAME_URLS = Object.keys(FRAME_MODULES)
   .sort()
   .map((key) => FRAME_MODULES[key])
 
-const TOTAL_FRAMES = FRAME_URLS.length || 240
+const TOTAL_FRAMES = FRAME_URLS.length || 175
 
 const getFrameUrl = (index: number) => FRAME_URLS[index] ?? ''
 
@@ -87,7 +87,7 @@ export function HeroSection() {
     ctx.drawImage(img, dx, dy, dw, dh)
   }, [])
 
-  // Preload all 240 extracted WebP frames & keep canvas sized cleanly
+  // Preload all extracted WebP frames & keep canvas sized cleanly
   useEffect(() => {
     let cancelled = false
 
@@ -240,7 +240,7 @@ export function HeroSection() {
           0.18,
         )
 
-      // Scrub all 240 frames of Hero-video.mp4 across the showroom walkthrough & seating
+      // Scrub all frames of Hero-video-new.mp4 across the showroom walkthrough & seating
       tl.to(
         frameProxy,
         {
@@ -274,7 +274,7 @@ export function HeroSection() {
         )
       }
 
-      // Story Beat Captions synced to Hero-video.mp4 progression
+      // Story Beat Captions synced to Hero-video-new.mp4 progression
       tl.to(
         storyLoomRef.current,
         { opacity: 1, y: 0, duration: 0.07, ease: 'power2.out' },
@@ -306,7 +306,7 @@ export function HeroSection() {
 
   return (
     <section id="home" ref={sectionRef} className="noolam-hero">
-      {/* Layer 1: HTML Canvas Frame Scrubber (Hero-video.mp4 frames) */}
+      {/* Layer 1: HTML Canvas Frame Scrubber (Hero-video-new.mp4 frames) */}
       <canvas
         ref={canvasRef}
         className="noolam-hero-canvas"
